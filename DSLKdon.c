@@ -87,6 +87,110 @@ void chen_tang(LList *L, Data x){
 	insert_After(L, q, x);
 }
 ///////////////////////////////////////
+void del_Head(LList *L){
+	Node *pp;
+	if(emptyList(*L)) return;
+	else{
+		pp = L->pHead;
+		L->pHead = pp->link;
+		free(pp);
+		if(L->pHead == NULL){
+			L->pTail = NULL;
+		}
+		L->spt--;
+	}
+}
+void del_Tail(LList *L){
+	Node *pp = L->pHead;
+	if(emptyList(*L)) return;
+	if(L->pHead == L->pTail){
+		free(pp);
+		L->pHead = NULL;
+		L->pTail = NULL;
+		L->spt--;
+	}
+	else{
+		while(pp!= NULL&&pp->link!=L->pTail){
+			pp= pp->link;
+		}
+		free(L->pTail);
+		L->pTail = pp;
+		L->pTail->link = NULL;
+		L->spt--;	
+	}
+}
+void del_After(LList *L, Node *q){
+	Node *pp;
+	if(q == NULL) return;
+	else{
+		pp = q->link;
+		if(q->link == L->pTail){
+			L->pTail = q;
+		}
+		q->link = pp->link;
+		free(pp);
+		L->spt--;
+	}	
+}
+int del_Masv(LList *L, int masv){
+	Node *pp = L->pHead, *q;
+	while (pp!= NULL && pp->infor.masv != masv){
+		q = pp;
+		pp= pp->link;
+	}
+	if(pp == NULL){
+		return 0;
+	}
+	else{
+		if(pp == L->pHead)	del_Head(L);
+		else	del_After(L, q);
+		return 1;
+	}
+
+}
+///////////////////////////////////////
+void tach(LList L, LList *L1, LList *L2){
+	initList(L1);
+	initList(L2);
+	Node *pp = L.pHead;
+	while(pp!=NULL){
+		if((pp->infor.d1+pp->infor.d2+pp->infor.d3)/3 > 5){
+			insert_Head(L1, pp->infor);
+		}
+		else insert_Head(L2, pp->infor);
+		pp = pp->link;
+	}
+}
+void ghep(LList L1, LList L2, LList *L){
+	initList(L);
+	Node *p1 = L1.pHead;
+	Node *p2 = L2.pHead;
+	if(L1.spt < L2.spt){
+		while (p1!=NULL){
+			insert_Head(L, p1->infor);
+			insert_Head(L, p2->infor);
+			p1 = p1->link;
+			p2 = p2->link;
+		}
+		while (p2!=NULL){
+			insert_Head(L, p2->infor);
+			p2 = p2->link;
+		}
+	}
+	else{
+		while (p2!=NULL){
+			insert_Head(L, p1->infor);
+			insert_Head(L, p2->infor);
+			p1 = p1->link;
+			p2 = p2->link;
+		}
+		while (p1!=NULL){
+			insert_Head(L, p1->infor);
+			p1 = p1->link;
+		}
+	}
+}
+///////////////////////////////////////
 void nhap(Data *x){
     printf("Nhap ma sv: ");
     scanf("%d", &(x->masv));
@@ -119,6 +223,8 @@ void processList(LList L){
 
 int main(){
     LList L;
+	LList L1;
+	LList L2;
 	int kt = 0;
 	Data x;
 	initList(&L); //tao ra 1 ds rong
@@ -127,6 +233,11 @@ int main(){
 	    printf("\n1: Them nut vao dau danh sach");
 	    printf("\n2: Them nut vao cuoi danh sach");
 	    printf("\n3: Them nut vao sau mot nut khac trong danh sach");
+	    printf("\n4: Xoa nut dau");
+	    printf("\n5: Xoa nut cuoi");
+	    printf("\n6: Xoa nut theo ma sinh vien");
+	    printf("\n7: Tach danh sach co dtrb tren 5");
+	    printf("\n8: Gop danh sach");
 	    printf("\n9: Duyet ds");
 	    printf("\n0: Thoat");
 	    printf("\nMoi ban chon: ");
@@ -134,22 +245,58 @@ int main(){
 	    scanf("%d", &chon);
 	    switch(chon){
 	        case 1: 
-	            printf("Nhap so thông tin sv can them\n");
+	            printf("Nhap thông tin sv can them\n");
 	            nhap(&x);
 	            if(x.masv > 0) 
                 	insert_Head(&L, x);
             	break;
             case 2:	
-	            printf("Nhap so thông tin sv can them\n");
+	            printf("Nhap thông tin sv can them\n");
 	            nhap(&x);
 	            if(x.masv > 0) 
                 	insert_Tail(&L, x);
             	break;
             case 3:
-	            printf("Nhap so thông tin sv can them\n");
+	            printf("Nhap thông tin sv can them\n");
 	            nhap(&x);
 	            if(x.masv > 0)
                 	chen_tang(&L, x);
+            	break;
+            case 4:
+            	if(L.spt>0){
+            		del_Head(&L);
+            		printf("Da xoa nut dau tien\n");
+				}
+            	break;
+            case 5:
+            	if(L.spt>0){
+            		del_Tail(&L);
+            		printf("Da xoa nut cuoi\n");
+				}
+            	break;
+            case 6:
+            	if(L.spt>0){
+	            	int temp;
+	            	printf("Nhap ma sinh vien ban muon xoa: ");
+	            	scanf("%d", &temp);
+            		if(del_Masv(&L, temp)) printf("Da xoa nut theo ma sinh vien\n");
+            		else printf("Khong tim thay nut can xoa\n");
+				}
+            	break;
+            case 7:
+            	if(L.spt>0){
+            		tach(L, &L1, &L2);
+            		printf("danh sach sinh vien co dtrb > 5\n");
+            		processList(L1);
+            		printf("Danh sach sinh vien tach\n");
+            		processList(L2);
+            	}
+            	break;
+            case 8:
+            	if(L.spt>0){
+            		ghep(L1, L2, &L);
+            		printf("Ghep thanh cong");
+            	}
             	break;
             case 9: 
                 processList(L);
