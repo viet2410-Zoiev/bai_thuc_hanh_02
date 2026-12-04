@@ -73,7 +73,9 @@ void insert_After(LList *L,Node *q, Data x){
 		pp->infor = x;
 		pp->link = q->link;
 		q->link = pp;
-		if(q == L->pTail) L->pTail = pp;
+		if(q == L->pTail){
+			L->pTail = pp;
+		}
 		L->spt++;
 	}
 }
@@ -116,7 +118,7 @@ void del_Tail(LList *L){
 	}
 	else{
 		while(pp->link!=L->pTail){
-			pp = pp->link;
+			pp = pp->link; 
 		}
 		free(L->pTail);
 		L->pTail = pp;
@@ -151,7 +153,6 @@ int del_Masv(LList *L, int masv){
 		else	del_After(L, q);
 		return 1;
 	}
-
 }
 ///////////////////////////////////////
 void tach(LList L, LList *L1, LList *L2){
@@ -221,7 +222,7 @@ void processList(LList L){
 	if(emptyList(L)) return;
     Node *pp = L.pHead;
     do{
-    	in(pp->infor); //in d? li?u trong node 
+    	in(pp->infor);
         pp = pp->link;
 	}while( pp != L.pHead);
 }
@@ -251,19 +252,19 @@ int main(){
 	    scanf("%d", &chon);
 	    switch(chon){
 	        case 1: 
-	            printf("Nhap thông tin sv can them\n");
+	            printf("Nhap thÃ´ng tin sv can them\n");
 	            nhap(&x);
 	            if(x.masv > 0) 
                 	insert_Head(&L, x);
             	break;
             case 2:	
-	            printf("Nhap thông tin sv can them\n");
+	            printf("Nhap thÃ´ng tin sv can them\n");
 	            nhap(&x);
 	            if(x.masv > 0) 
                 	insert_Tail(&L, x);
             	break;
             case 3:
-	            printf("Nhap thông tin sv can them\n");
+	            printf("Nhap thÃ´ng tin sv can them\n");
 	            nhap(&x);
 	            if(x.masv > 0)
                 	chen_tang(&L, x);
